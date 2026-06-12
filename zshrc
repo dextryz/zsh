@@ -7,7 +7,7 @@ autoload -Uz compinit && compinit
 # -----------------------------------------------------------------------------
 # PATH
 # -----------------------------------------------------------------------------
-path+=("$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.local/neovim/bin" "$HOME/go/bin" "$HOME/.local/zig")
+path+=("$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.local/neovim/bin" "$HOME/go/bin" "/opt/zig" "/opt")
 #path+=("$HOME/.local/go/bin" "$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.local/neovim/bin")
 
 # -----------------------------------------------------------------------------
@@ -32,14 +32,15 @@ export GOBIN=${GOBIN:-$(go env GOPATH)/bin}
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_CONFIG_HOME="$HOME/.config"
 export VIMCONFIG="$XDG_CONFIG_HOME/nvim"
-export EDITOR="$HOME/.local/bin/nvim"
+export EDITOR="/opt/nvim"
 export ZK_NOTEBOOK_DIR="$HOME/slipbox"
 
 # -----------------------------------------------------------------------------
 # Aliases
 # -----------------------------------------------------------------------------
 alias ls='eza -s extension'
-alias l="ls" ll="ls --oneline" la="ls -al" lt='ls --tree'
+alias l="ls" ll="ls --oneline" la="ls -al"
+alias lt='ls --tree --ignore-glob=zig-out --ignore-glob=zig-pkg'
 alias reload="source ~/.zshrc"
 alias rc="$EDITOR $HOME/.zshrc"
 alias untar='tar -xvf'
@@ -130,3 +131,5 @@ eval "$(zoxide init zsh)"
 #export PATH="$PATH:$HOME/.local/go/bin"
 
 . "$HOME/.local/share/../bin/env"
+
+source <(jj util completion zsh)
