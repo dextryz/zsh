@@ -1,21 +1,29 @@
-# Load completions once
-autoload -Uz compinit && compinit
-
-#eval "$(ssh-agent -s)"
-#ssh-add ~/.ssh/id_rubvs
-
 # -----------------------------------------------------------------------------
 # PATH
 # -----------------------------------------------------------------------------
+typeset -U path fpath   # keep entries unique
 path+=("$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.local/neovim/bin" "$HOME/go/bin" "/opt/zig" "/opt")
-#path+=("$HOME/.local/go/bin" "$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.local/neovim/bin")
+
+# -----------------------------------------------------------------------------
+# Completions
+# fpath must be set BEFORE compinit, or those completions are never found.
+# -----------------------------------------------------------------------------
+fpath+=("$HOME/.zsh/zsh-completions" "$XDG_CONFIG_HOME/zsh/site-completions" "$HOME/.docker/completions")
+
+autoload -Uz compinit
+# Only rescan fpath if the dump is >24h old; otherwise trust the cache (fast).
+if [[ -n $HOME/.zcompdump(#qN.mh+24) ]]; then
+    compinit
+else
+    compinit -C
+fi
 
 # -----------------------------------------------------------------------------
 # Options
 # -----------------------------------------------------------------------------
 setopt DOT_GLOB EXTENDED_GLOB GLOB_COMPLETE auto_cd
 setopt INC_APPEND_HISTORY SHARE_HISTORY HIST_EXPIRE_DUPS_FIRST HIST_IGNORE_DUPS
-setopt HIST_FIND_NO_DUPS HIST_REDUCE_BLANK""S HIST_SAVE_NO_DUPS
+setopt HIST_FIND_NO_DUPS HIST_REDUCE_BLANKS HIST_SAVE_NO_DUPS HIST_IGNORE_SPACE
 HISTFILE="$HOME/.zsh_history"
 HISTSIZE=1000000
 SAVEHIST=1000000
@@ -23,12 +31,10 @@ SAVEHIST=1000000
 # -----------------------------------------------------------------------------
 # Environment
 # -----------------------------------------------------------------------------
-#export AWS_PROFILE=elastic-observability
 export TERM="xterm-256color"
 export GPG_TTY=$(tty)
-#export CGO_LDFLAGS="$(go env CGO_LDFLAGS) -Xlinker -no_warn_duplicate_libraries"
 export GOPATH="$HOME/go"
-export GOBIN=${GOBIN:-$(go env GOPATH)/bin}
+export GOBIN="$GOPATH/bin"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_CONFIG_HOME="$HOME/.config"
 export VIMCONFIG="$XDG_CONFIG_HOME/nvim"
@@ -49,7 +55,7 @@ alias sed='sed -E'
 alias c='z'
 alias e=$EDITOR x='exit'
 alias n="cd $VIMCONFIG && $EDITOR $VIMCONFIG/init.lua"
-alias g="$EDITOR $HOME/.gitconfig"
+alias g='jj config edit --user'
 alias t="touch"
 
 # -----------------------------------------------------------------------------
@@ -58,9 +64,15 @@ alias t="touch"
 bindkey -v
 export KEYTIMEOUT=1
 
+# Sane editing keys that vi mode otherwise breaks
+bindkey '^?' backward-delete-char       # backspace deletes past insert point
+bindkey '^w' backward-kill-word
+bindkey '^r' history-incremental-search-backward
+
 # -----------------------------------------------------------------------------
 # FZF
 # -----------------------------------------------------------------------------
+FD_OPTIONS="--hidden --follow --exclude .git --exclude node_modules --exclude zig-out --exclude .zig-cache"
 export FZF_DEFAULT_COMMAND='rg --files'
 export FZF_CTRL_T_COMMAND="fd $FD_OPTIONS"
 export FZF_ALT_C_COMMAND="fd --type d $FD_OPTIONS"
@@ -79,57 +91,24 @@ source <(fzf --zsh)
 # -----------------------------------------------------------------------------
 # Prompt
 # -----------------------------------------------------------------------------
-autoload -Uz add-zsh-hook vcs_info
-setopt prompt_subst
-add-zsh-hook precmd vcs_info
-zstyle ':vcs_info:*' check-for-changes true
-zstyle ':vcs_info:*' unstagedstr ' %F{yellow}*%f'
-zstyle ':vcs_info:*' stagedstr ' %F{green}+%f'
-zstyle ':vcs_info:git:*' formats '[%b]%u%c'
-PROMPT=$'\n%5~ %B%F{240}${vcs_info_msg_0_}%f%b %B%F{cyan}>%f%b '
+PROMPT=$'\n%5~ %B%F{cyan}>%f%b '
 
 # -----------------------------------------------------------------------------
-# Plugins & Completions (lazy-loaded)
-# -----------------------------------------------------------------------------
-fpath+=("$HOME/.zsh/zsh-completions" "$XDG_CONFIG_HOME/zsh/site-completions" "$HOME/.docker/completions")
-
-# Lazy-load heavy completions
-#zstyle ':completion:*:*:kubectl:*' menu select
-autoload -U +X bashcompinit && bashcompinit
-complete -o nospace -C /opt/homebrew/bin/terraform terraform
-
 # Plugins
+# -----------------------------------------------------------------------------
 source "$HOME/.zsh/zsh-autosuggestions/zsh-autosuggestions.zsh"
 source "$HOME/.zsh/zsh-history-substring-search/zsh-history-substring-search.zsh"
 
-# Defer fzf, kubectl, helm completions until first use
-#function _load_fzf() { source <(fzf --zsh); unfunction _load_fzf }
-#function _load_kubectl() { source <(kubectl completion zsh); unfunction _load_kubectl }
-#function _load_helm() { source <(helm completion zsh); unfunction _load_helm }
-#alias fzf='_load_fzf && fzf'
-#alias k='kubectl'
-#alias helm='_load_helm && helm'
+# substring search needs bindings to do anything
+bindkey '^[[A' history-substring-search-up
+bindkey '^[[B' history-substring-search-down
+bindkey -M vicmd 'k' history-substring-search-up
+bindkey -M vicmd 'j' history-substring-search-down
 
 # Zoxide
 eval "$(zoxide init zsh)"
 
-## Set Go installation path (GOROOT)
-#export GOROOT=$HOME/go
-#export PATH=$PATH:$GOROOT/bin
-#
-## Set Go workspace (GOPATH)
-#export GOPATH=$HOME/code/go
-#export PATH=$PATH:$GOPATH/bin
-
-# Set GOPATH (your workspace)
-#export GOPATH="$HOME/code/go"     # Where your code lives
-
-# Add Go binaries to PATH
-#export PATH="$PATH:$(go env GOPATH)/bin"  # This will be ~/code/go/bin
-
-# If you have Go installed locally in ~/.local/go (like your path shows)
-#export PATH="$PATH:$HOME/.local/go/bin"
-
-. "$HOME/.local/share/../bin/env"
+# uv
+. "$HOME/.local/bin/env"
 
 source <(jj util completion zsh)
