@@ -3,13 +3,18 @@
 # -----------------------------------------------------------------------------
 typeset -U path fpath   # keep entries unique
 #path+=("$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.local/neovim/bin" "$HOME/go/bin" "/opt/zig" "/opt")
-path+=("$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/go/bin")
+path+=("$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/go/bin" "$HOME/.grok/bin")
 
 # -----------------------------------------------------------------------------
 # Completions
 # fpath must be set BEFORE compinit, or those completions are never found.
 # -----------------------------------------------------------------------------
-fpath+=("$HOME/.zsh/zsh-completions" "$XDG_CONFIG_HOME/zsh/site-completions" "$HOME/.docker/completions")
+fpath+=(
+    "$HOME/.zsh/zsh-completions"
+    "$XDG_CONFIG_HOME/zsh/site-completions"
+    "$HOME/.docker/completions"
+    "$HOME/.grok/completions/zsh"
+)
 
 autoload -Uz compinit
 # Only rescan fpath if the dump is >24h old; otherwise trust the cache (fast).
@@ -32,7 +37,6 @@ SAVEHIST=1000000
 # -----------------------------------------------------------------------------
 # Environment
 # -----------------------------------------------------------------------------
-export TERM="xterm-256color"
 export GPG_TTY=$(tty)
 export GOPATH="$HOME/go"
 export GOBIN="$GOPATH/bin"
@@ -59,6 +63,9 @@ alias n="cd $VIMCONFIG && $EDITOR $VIMCONFIG/init.lua"
 alias g='jj config edit --user'
 alias t="touch"
 
+# Ghostty's terminfo isn't on most remote hosts; fall back for SSH only
+alias ssh='TERM=xterm-256color ssh'
+
 # -----------------------------------------------------------------------------
 # Vim Mode
 # -----------------------------------------------------------------------------
@@ -78,12 +85,7 @@ export FZF_DEFAULT_COMMAND='rg --files'
 export FZF_CTRL_T_COMMAND="fd $FD_OPTIONS"
 export FZF_ALT_C_COMMAND="fd --type d $FD_OPTIONS"
 export FZF_DEFAULT_OPTS="
-    --color=bg:-1,bg+:#3a424a
-    --color=fg:#d3c6aa,fg+:#d3c6aa
-    --color=hl:#7fbbb3,hl+:#7fbbb3
-    --color=info:#dbbc7f,border:#7a8478
-    --color=prompt:#a7c080,pointer:#d699b6
-    --color=marker:#e67e80,spinner:#83c092,header:#859289
+    --color=16
     --height=80% --layout=reverse --info=inline
     --border=rounded --margin=1 --padding=1"
 
@@ -113,11 +115,3 @@ eval "$(zoxide init zsh)"
 . "$HOME/.local/bin/env"
 
 source <(jj util completion zsh)
-
-# >>> grok installer >>>
-export PATH="$HOME/.grok/bin:$PATH"
-fpath=(~/.grok/completions/zsh $fpath)
-autoload -Uz compinit && compinit -C
-# <<< grok installer <<<
-
-. "$HOME/.local/share/../bin/env"
