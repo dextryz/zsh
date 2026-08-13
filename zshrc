@@ -2,7 +2,8 @@
 # PATH
 # -----------------------------------------------------------------------------
 typeset -U path fpath   # keep entries unique
-path+=("$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.local/neovim/bin" "$HOME/go/bin" "/opt/zig" "/opt")
+#path+=("$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/.local/neovim/bin" "$HOME/go/bin" "/opt/zig" "/opt")
+path+=("$HOME/.local/bin" "$HOME/.cargo/bin" "$HOME/go/bin")
 
 # -----------------------------------------------------------------------------
 # Completions
@@ -38,7 +39,7 @@ export GOBIN="$GOPATH/bin"
 export XDG_DATA_HOME="$HOME/.local/share"
 export XDG_CONFIG_HOME="$HOME/.config"
 export VIMCONFIG="$XDG_CONFIG_HOME/nvim"
-export EDITOR="/opt/nvim"
+export EDITOR="/usr/local/bin/nvim"
 export ZK_NOTEBOOK_DIR="$HOME/slipbox"
 
 # -----------------------------------------------------------------------------
@@ -46,7 +47,7 @@ export ZK_NOTEBOOK_DIR="$HOME/slipbox"
 # -----------------------------------------------------------------------------
 alias ls='eza -s extension'
 alias l="ls" ll="ls --oneline" la="ls -al"
-alias lt='ls --tree --ignore-glob=zig-out --ignore-glob=zig-pkg'
+alias lt='ls --tree --ignore-glob=zig-out --ignore-glob=zig-pkg --ignore-glob=__pycache__'
 alias reload="source ~/.zshrc"
 alias rc="$EDITOR $HOME/.zshrc"
 alias untar='tar -xvf'
@@ -112,3 +113,11 @@ eval "$(zoxide init zsh)"
 . "$HOME/.local/bin/env"
 
 source <(jj util completion zsh)
+
+# >>> grok installer >>>
+export PATH="$HOME/.grok/bin:$PATH"
+fpath=(~/.grok/completions/zsh $fpath)
+autoload -Uz compinit && compinit -C
+# <<< grok installer <<<
+
+. "$HOME/.local/share/../bin/env"
