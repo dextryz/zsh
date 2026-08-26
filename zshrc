@@ -114,4 +114,5 @@ eval "$(zoxide init zsh)"
 # uv
 . "$HOME/.local/bin/env"
 
-source <(jj util completion zsh)
+source <(COMPLETE=zsh jj)
+source <(just --completions zsh)
